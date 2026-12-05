@@ -1,0 +1,29 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Circuitos Logisim
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Confere que os .circ sao XML valido
+        run: |
+          python3 - <<'PY'
+          import pathlib, xml.etree.ElementTree as ET
+          arquivos = list(pathlib.Path('.').rglob('*.circ'))
+          assert arquivos, 'nenhum .circ encontrado'
+          for f in arquivos:
+              ET.parse(f)
+              print('ok', f)
+          PY
